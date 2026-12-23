@@ -1,36 +1,80 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PU Gradebook
 
-## Getting Started
+**[Open the GPA calculator](https://pu-gpa-calculators.vercel.app/)**
 
-First, run the development server:
+Calculate semester GPA, track your cumulative GPA and plan the grades you need to reach a goal. No sign-in or server database is required.
 
-```bash
+![PU Gradebook showing semester navigation, grade buttons and academic progress](docs/calculator.png)
+
+## Choose a calculator
+
+| Mode | Use it for |
+| --- | --- |
+| **Full CGPA** | Enter grades across the eight semesters of Purbanchal University BE Computer Engineering. See semester results, cumulative GPA, credits passed, remaining subjects, best completed semester and grade distribution. |
+| **Quick GPA** | Add up to 50 custom subjects with their own credits. This worksheet uses the same grade scale and stays separate from Full CGPA. |
+| **Target GPA** | Use your Full CGPA results or enter current GPA, graded credits and program credits manually. See the required future average, rounded up to two decimal places. |
+
+The built-in curriculum covers **49 subjects and 145 credits** for the **2010–2020** batch. The 2020+ curriculum is unavailable. All results are unofficial estimates.
+
+## Try it
+
+1. Start with a blank first semester in Full CGPA.
+2. Select **A+** for Computer Programming (4 credits) and **B** for Communicative English (3 credits).
+3. Both SGPA and CGPA should show **3.57**. The calculator divides 25 weighted points by 7 graded credits.
+4. Select B again to clear it. The average rises to **4.00**. Selecting F instead gives **2.29**.
+
+Use Tab to move between subjects, arrow keys to move between grade buttons, Enter or Space to select, and Delete to clear. On phones, selecting a grade moves focus to the next subject.
+
+## Import a semester
+
+Choose **Import grades** and paste grades in the order displayed. For example, try `A+, A, B+, B, A, A+, B`. A dash skips a subject and preserves its old grade.
+
+You can also read a PNG, JPEG, WebP, PDF page, CSV or text file up to 15 MB. The reader extracts letter grades in reading order. Crop images to the grade column for best results. Recognition can miss grades or misread unrelated letters. Verify each row in the editable preview before selecting **Apply grades**.
+
+## Understand your results
+
+The [GPA calculation](lib/gpa.ts) weights each grade by its credits. Blank grades are excluded. F adds graded credits but no points. The progress chart counts graded subjects other than F toward credits passed. Only complete semesters compete for the best semester.
+
+Target GPA assumes existing grades stay fixed and all remaining program credits receive grades. It does not model grade replacements or retakes. Open **Grading scale** for point values or inspect the [curriculum data](lib/batches.ts).
+
+## Privacy and backups
+
+Grades save in this browser for this site. Other people using the same browser profile can see them. Marksheet recognition runs locally with PDF.js and Tesseract.js. The application does not upload the files.
+
+- **Download PDF** creates a readable results report for the active worksheet.
+- **Tools → Export backup** creates a JSON file for both worksheets. Keep it private.
+- **Tools → Import backup** validates a saved file. Confirm before replacing both worksheets.
+- **Reset semester** clears only the selected semester. **Tools → Reset all data** clears both worksheets. Clearing browser site data also removes grades.
+
+## Run locally
+
+Use Node.js 22.13 or newer and npm.
+
+```sh
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [the local calculator](http://localhost:3000). To test offline use, stop the development server and run the production version on a separate port.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```sh
+npm run build
+npm run start -- --hostname 127.0.0.1 --port 3001
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Open [the production preview](http://127.0.0.1:3001) online once. Wait for **Ready offline** under **Tools** before disconnecting. Install through the browser’s Install app or Add to Home Screen command where supported. Storage is separate for each host and port.
 
-## Learn More
+The production build prepares local language files and workers and generates a cache list for the service worker. Deploy using `npm run build` and serve over HTTPS. Development mode skips service worker registration.
 
-To learn more about Next.js, take a look at the following resources:
+## Verify changes
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```sh
+npm run lint
+npm run build
+npx playwright install chromium
+npm test
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The tests start a local production server on port 3124. They cover weighted grades, reset and reload, mobile bulk entry, worksheet isolation, targets, offline PDF import and report download.
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+For curriculum corrections, include the program, batch, semester, subject and a link to the university syllabus. Keep personal transcripts out of public issues.
